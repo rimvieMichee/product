@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: product-api
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm run start:prod
+    healthCheckPath: /api/products
+    envVars:
+      - key: NODE_VERSION
+        value: 24
+      # Secret Supabase : à renseigner dans le Dashboard Render (Environment), jamais committé.
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
