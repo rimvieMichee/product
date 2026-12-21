@@ -10,7 +10,7 @@ API pédagogique pour apprendre l'intégration d'API en Flutter.
 | GET | `/api/products/:id` | – | Détail d'un produit |
 | POST | `/api/products` | Bearer | Ajouter un produit |
 
-Swagger : http://localhost:3000/docs (JSON OpenAPI : `/docs-json`).
+Swagger : http://localhost:3000/api-docs (JSON OpenAPI : `/api-docs-json`).
 
 ## Démarrage
 
