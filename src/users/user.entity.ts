@@ -13,9 +13,13 @@ export class User {
 
   @Column({ unique: true })
   phone: string;
-
-  @Column({ unique: true })
-  email: string;
+  
+  @Column({
+  type: 'varchar',
+  nullable: true,
+  unique: true,
+})
+email: string | null;
 
   @Column()
   passwordHash: string;

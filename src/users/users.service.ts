@@ -5,10 +5,21 @@ import { User } from './user.entity.js';
 
 @Injectable()
 export class UsersService {
-  constructor(@InjectRepository(User) private readonly repo: Repository<User>) {}
+  constructor(
+    @InjectRepository(User)
+    private readonly repo: Repository<User>,
+  ) {}
 
-  findByEmail(email: string) {
-    return this.repo.findOne({ where: { email: email.toLowerCase() } });
+  async findByEmail(email?: string | null) {
+    if (!email || !email.trim()) {
+      return null;
+    }
+
+    return this.repo.findOne({
+      where: {
+        email: email.trim().toLowerCase(),
+      },
+    });
   }
 
   findById(id: string) {
@@ -19,7 +30,18 @@ export class UsersService {
     return this.repo.findOne({ where: { phone } });
   }
 
-  create(data: { lastName: string; firstName: string; phone: string; email: string; passwordHash: string }) {
-    return this.repo.save(this.repo.create({ ...data, email: data.email.toLowerCase() }));
+  create(data: {
+    lastName: string;
+    firstName: string;
+    phone: string;
+    email?: string | null;
+    passwordHash: string;
+  }) {
+    const user = this.repo.create({
+      ...data,
+      email: data.email?.trim().toLowerCase() || null,
+    });
+
+    return this.repo.save(user);
   }
 }

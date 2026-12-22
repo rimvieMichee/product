@@ -14,7 +14,7 @@ export class UserDto {
   phone: string;
 
   @ApiProperty({ example: 'awa@example.com' })
-  email: string;
+  email: string | null;
 
   @ApiProperty({ example: '2026-01-15T10:30:00.000Z', format: 'date-time' })
   createdAt: Date;

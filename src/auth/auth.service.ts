@@ -16,23 +16,35 @@ export class AuthService {
     private readonly jwt: JwtService,
   ) {}
 
-  async register(dto: RegisterDto): Promise<AuthResponseDto> {
-    if (await this.users.findByEmail(dto.email)) {
-      throw new ConflictException('Un compte existe déjà avec cet e-mail');
-    }
-    if (await this.users.findByPhone(dto.phone)) {
-      throw new ConflictException('Un compte existe déjà avec ce numéro de téléphone');
-    }
-    const passwordHash = await bcrypt.hash(dto.password, 10);
-    const user = await this.users.create({
-      lastName: dto.lastName,
-      firstName: dto.firstName,
-      phone: dto.phone,
-      email: dto.email,
-      passwordHash,
-    });
-    return this.buildResponse(user);
+async register(dto: RegisterDto): Promise<AuthResponseDto> {
+  // Vérification de l'email uniquement s'il est renseigné
+  const email = dto.email?.trim().toLowerCase() || null;
+
+  if (email && await this.users.findByEmail(email)) {
+    throw new ConflictException(
+      'Un compte existe déjà avec cet e-mail',
+    );
   }
+
+  // Vérification du téléphone
+  if (await this.users.findByPhone(dto.phone)) {
+    throw new ConflictException(
+      'Un compte existe déjà avec ce numéro de téléphone',
+    );
+  }
+
+  const passwordHash = await bcrypt.hash(dto.password, 10);
+
+  const user = await this.users.create({
+    lastName: dto.lastName,
+    firstName: dto.firstName,
+    phone: dto.phone,
+    email,
+    passwordHash,
+  });
+
+  return this.buildResponse(user);
+}
 
   async login(dto: LoginDto): Promise<AuthResponseDto> {
     const user = await this.users.findByEmail(dto.email);
@@ -42,20 +54,25 @@ export class AuthService {
     return this.buildResponse(user);
   }
 
-  private async buildResponse(user: User): Promise<AuthResponseDto> {
-    const accessToken = await this.jwt.signAsync({ sub: user.id, email: user.email });
-    return {
-      accessToken,
-      tokenType: 'Bearer',
-      expiresIn: TOKEN_TTL_SECONDS,
-      user: {
-        id: user.id,
-        lastName: user.lastName,
-        firstName: user.firstName,
-        phone: user.phone,
-        email: user.email,
-        createdAt: user.createdAt,
-      },
-    };
-  }
+private async buildResponse(user: User): Promise<AuthResponseDto> {
+  const accessToken = await this.jwt.signAsync({
+    sub: user.id,
+    phone: user.phone,
+    ...(user.email && { email: user.email }),
+  });
+
+  return {
+    accessToken,
+    tokenType: 'Bearer',
+    expiresIn: TOKEN_TTL_SECONDS,
+    user: {
+      id: user.id,
+      lastName: user.lastName,
+      firstName: user.firstName,
+      phone: user.phone,
+      email: user.email,
+      createdAt: user.createdAt,
+    },
+  };
+}
 }
