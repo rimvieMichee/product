@@ -36,7 +36,6 @@ export class AuthService {
 
   async login(dto: LoginDto): Promise<AuthResponseDto> {
     const user = await this.users.findByEmail(dto.email);
-    // Même message dans les deux cas pour ne pas révéler quels e-mails existent
     if (!user || !(await bcrypt.compare(dto.password, user.passwordHash))) {
       throw new UnauthorizedException('E-mail ou mot de passe incorrect');
     }

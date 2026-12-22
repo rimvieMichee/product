@@ -20,7 +20,7 @@ export class RegisterDto {
 
   @ApiProperty({ example: 'awa@example.com', description: 'Adresse e-mail (unique)' })
   @IsEmail()
-  email: string;
+  email?: string;
 
   @ApiProperty({ example: 'motdepasse123', minLength: 8, description: 'Mot de passe (8 caractères minimum)' })
   @IsString()
